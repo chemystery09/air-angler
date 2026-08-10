@@ -1,0 +1,51 @@
+{
+  "manifest_version": 2,
+  "name": "Paper Library Capture",
+  "version": "0.1.0",
+  "description": "One-click capture of the paper already open in this tab into your local paper library.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "paper-library-capture@local.scaffold",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": [
+    "notifications",
+    "http://127.0.0.1:8765/*",
+    "*://onlinelibrary.wiley.com/*",
+    "*://www.science.org/*",
+    "*://www.nature.com/*",
+    "*://pubs.acs.org/*",
+    "*://media.springernature.com/*",
+    "*://*.figshare.com/*",
+    "*://*.figstatic.com/*"
+  ],
+  "background": {
+    "scripts": ["publishers.js", "background.js"],
+    "persistent": true
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://onlinelibrary.wiley.com/doi/*",
+        "*://www.science.org/doi/*",
+        "*://www.nature.com/articles/*",
+        "*://pubs.acs.org/*"
+      ],
+      "js": ["publishers.js", "content-script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_action": {
+    "default_title": "Paper Library Capture",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "icons": {
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
+  }
+}

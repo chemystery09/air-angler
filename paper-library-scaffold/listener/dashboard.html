@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Library — Organization</title>
+<style>
+  :root {
+    --bg: #fbfaf8;       --panel: #ffffff;   --ink: #1c1a17;    --muted: #6b6560;
+    --line: #e4e0da;     --accent: #1f6f6b;  --accent-soft: #e6f2f1;
+    --drop: #cfe9e7;     --warn: #a3521c;    --chip: #f1eee9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181a;     --panel: #1f2124;   --ink: #e9e6e1;    --muted: #9a948d;
+      --line: #33363b;   --accent: #5fbdb6;  --accent-soft: #1d2f2e;
+      --drop: #234a47;   --warn: #d08b4f;    --chip: #2a2d31;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  header {
+    position: sticky; top: 0; z-index: 10; display: flex; align-items: center;
+    gap: 12px; padding: 12px 20px; background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 650; letter-spacing: -0.01em; }
+  header .spacer { flex: 1; }
+  button {
+    font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 7px;
+    border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:disabled { opacity: .45; cursor: default; border-color: var(--line); }
+  button.tiny { padding: 2px 7px; font-size: 12px; }
+  #status { font-size: 13px; color: var(--muted); min-width: 130px; text-align: right; }
+  #status.dirty { color: var(--warn); font-weight: 600; }
+
+  .layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; padding: 18px 20px 60px; align-items: start; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 14px 16px; }
+  .panel > h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted); margin: 0 0 10px; font-weight: 650;
+  }
+
+  .node { border-radius: 8px; }
+  .node-head {
+    display: flex; align-items: center; gap: 7px; padding: 5px 7px;
+    border-radius: 7px; cursor: pointer; user-select: none;
+  }
+  .node-head:hover { background: var(--chip); }
+  .node-head.dropping { background: var(--drop); outline: 2px dashed var(--accent); }
+  .twisty { width: 13px; color: var(--muted); font-size: 11px; flex: none; text-align: center; }
+  .node-name { font-weight: 600; }
+  .subtopic .node-name { font-weight: 500; }
+  .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .node-actions { margin-left: auto; display: none; gap: 4px; }
+  .node-head:hover .node-actions { display: flex; }
+  .children { margin-left: 17px; padding-left: 10px; border-left: 1px solid var(--line); }
+  .project + .project { margin-top: 4px; }
+
+  .paper {
+    display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px;
+    border-radius: 7px; cursor: grab; border: 1px solid transparent;
+  }
+  .paper:hover { background: var(--chip); }
+  .paper.selected { background: var(--accent-soft); border-color: var(--accent); }
+  .paper-title { font-size: 13.5px; line-height: 1.35; }
+  .paper-meta { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .paper-body { flex: 1; min-width: 0; }
+  .badge {
+    display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px;
+    background: var(--chip); color: var(--muted); margin-left: 6px; white-space: nowrap;
+  }
+  .badge.multi { background: var(--accent-soft); color: var(--accent); }
+  .badge.unread { border: 1px solid var(--line); }
+  .badge.placeholder { background: transparent; border: 1px dashed var(--line); }
+  .remove { color: var(--muted); border: none; background: none; cursor: pointer; padding: 0 4px; font-size: 15px; }
+  .remove:hover { color: var(--warn); }
+  .empty { color: var(--muted); font-size: 12.5px; font-style: italic; padding: 4px 8px; }
+
+  .tagchip {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px;
+    padding: 1px 7px; border-radius: 999px; background: var(--chip); color: var(--muted);
+  }
+  .tagrow { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+  input[type=text], select {
+    font: inherit; font-size: 13px; padding: 5px 9px; border-radius: 7px;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+  }
+  input[type=text]:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Paper Library — Organization</h1>
+  <span class="count" id="summary"></span>
+  <span class="spacer"></span>
+  <span id="status">loading…</span>
+  <button id="revert">Revert</button>
+  <button class="primary" id="save" disabled>Save now</button>
+</header>
+
+<div class="layout">
+  <section class="panel">
+    <h2>Projects &amp; subtopics</h2>
+    <div class="toolbar">
+      <input type="text" id="newProject" placeholder="New project name…" size="22">
+      <button id="addProject">Add project</button>
+    </div>
+    <div id="tree"></div>
+    <p class="hint">Drag papers from the right onto a project or subtopic to file them. Drop on a
+      project name to file it at project level (no subtopic).</p>
+  </section>
+
+  <section class="panel">
+    <h2>Papers</h2>
+    <div class="toolbar">
+      <input type="text" id="filter" placeholder="Filter by title, author, tag…" size="24">
+      <select id="scope">
+        <option value="all">All papers</option>
+        <option value="unfiled">Unfiled only</option>
+        <option value="filed">Filed only</option>
+      </select>
+    </div>
+    <div class="toolbar" id="bulkbar" style="display:none">
+      <strong style="font-size:13px" id="bulkcount"></strong>
+      <select id="bulkTarget"></select>
+      <button id="bulkFile">File selected</button>
+      <input type="text" id="bulkTag" placeholder="tag…" size="10">
+      <button id="bulkTagBtn">Tag selected</button>
+      <button id="clearSel">Clear</button>
+    </div>
+    <div id="papers"></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+
+let state = null;      // {projects, tags, memberships, papers}
+let saved = null;      // JSON snapshot of last-saved state, for dirty check + revert
+let collapsed = new Set();
+let selected = new Set();
+
+const $ = (id) => document.getElementById(id);
+const clone = (o) => JSON.parse(JSON.stringify(o));
+
+// ── model helpers ──────────────────────────────────────────────────────────
+// memberships shape mirrors projects.yaml exactly:
+//   { paper_id: { projects: [{project, subtopics: []}], tags: [] } }
+
+function membership(paperId) {
+  if (!state.memberships[paperId]) state.memberships[paperId] = { projects: [], tags: [] };
+  const m = state.memberships[paperId];
+  m.projects = m.projects || [];
+  m.tags = m.tags || [];
+  return m;
+}
+
+function placements(paperId) {
+  // Flat list of every (project, subtopic|null) this paper sits in.
+  const m = state.memberships[paperId];
+  if (!m || !m.projects) return [];
+  const out = [];
+  for (const p of m.projects) {
+    const subs = p.subtopics && p.subtopics.length ? p.subtopics : [null];
+    for (const s of subs) out.push({ project: p.project, subtopic: s });
+  }
+  return out;
+}
+
+function isFiled(paperId) { return placements(paperId).length > 0; }
+
+function papersAt(projectId, subtopicId) {
+  return state.papers.filter((p) =>
+    placements(p.paper_id).some((pl) => pl.project === projectId && pl.subtopic === subtopicId));
+}
+
+function addPlacement(paperId, projectId, subtopicId) {
+  const m = membership(paperId);
+  let entry = m.projects.find((p) => p.project === projectId);
+  if (!entry) { entry = { project: projectId, subtopics: [] }; m.projects.push(entry); }
+  entry.subtopics = entry.subtopics || [];
+  if (subtopicId === null) {
+    // Project-level placement is represented by an empty subtopics list, so
+    // it only exists when the paper isn't already in a subtopic there.
+    if (entry.subtopics.length > 0) return false;
+  } else if (!entry.subtopics.includes(subtopicId)) {
+    entry.subtopics.push(subtopicId);
+  } else {
+    return false;
+  }
+  return true;
+}
+
+function removePlacement(paperId, projectId, subtopicId) {
+  const m = state.memberships[paperId];
+  if (!m) return;
+  const entry = (m.projects || []).find((p) => p.project === projectId);
+  if (!entry) return;
+  if (subtopicId === null) {
+    m.projects = m.projects.filter((p) => p !== entry);
+  } else {
+    entry.subtopics = (entry.subtopics || []).filter((s) => s !== subtopicId);
+    if (entry.subtopics.length === 0) m.projects = m.projects.filter((p) => p !== entry);
+  }
+  if (m.projects.length === 0 && m.tags.length === 0) delete state.memberships[paperId];
+}
+
+function slugify(name) {
+  const base = name.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  let id = base || "project", n = 2;
+  const taken = new Set();
+  for (const p of state.projects) { taken.add(p.id); (p.subtopics||[]).forEach((s) => taken.add(s.id)); }
+  while (taken.has(id)) id = `${base}-${n++}`;
+  return id;
+}
+
+// ── rendering ──────────────────────────────────────────────────────────────
+
+function paperEl(paper, context) {
+  // context: {project, subtopic} when rendered inside the tree, else null
+  const el = document.createElement("div");
+  el.className = "paper" + (selected.has(paper.paper_id) ? " selected" : "");
+  el.draggable = true;
+  el.dataset.paperId = paper.paper_id;
+
+  const body = document.createElement("div");
+  body.className = "paper-body";
+
+  const title = document.createElement("div");
+  title.className = "paper-title";
+  title.textContent = paper.title || paper.paper_id;
+
+  const n = placements(paper.paper_id).length;
+  if (context && n > 1) {
+    // FR-11.3: make it obvious this node isn't the paper's only home.
+    const b = document.createElement("span");
+    b.className = "badge multi";
+    b.textContent = `also in ${n - 1} other`;
+    title.appendChild(b);
+  }
+  if (paper.paper_id.startsWith("placeholder-")) {
+    const b = document.createElement("span");
+    b.className = "badge placeholder";
+    b.textContent = "placeholder";
+    title.appendChild(b);
+  }
+  body.appendChild(title);
+
+  const bits = [];
+  if (paper.authors && paper.authors.length) {
+    bits.push(paper.authors[0].split(",")[0] + (paper.authors.length > 1 ? " et al." : ""));
+  }
+  if (paper.year) bits.push(paper.year);
+  if (paper.venue) bits.push(paper.venue);
+  const meta = document.createElement("div");
+  meta.className = "paper-meta";
+  meta.textContent = bits.join(" · ");
+  if (paper.rating) meta.textContent += "  " + "★".repeat(paper.rating);
+  if (paper.read_status === "unread") {
+    const b = document.createElement("span");
+    b.className = "badge unread";
+    b.textContent = "unread";
+    meta.appendChild(b);
+  }
+  body.appendChild(meta);
+
+  const tags = (state.memberships[paper.paper_id] || {}).tags || [];
+  if (tags.length && !context) {
+    const row = document.createElement("div");
+    row.className = "tagrow";
+    for (const t of tags) {
+      const chip = document.createElement("span");
+      chip.className = "tagchip";
+      chip.textContent = t;
+      const x = document.createElement("button");
+      x.className = "remove"; x.textContent = "×"; x.title = `Remove tag "${t}"`;
+      x.onclick = (e) => { e.stopPropagation(); membership(paper.paper_id).tags =
+        membership(paper.paper_id).tags.filter((v) => v !== t); touch(); };
+      chip.appendChild(x);
+      row.appendChild(chip);
+    }
+    body.appendChild(row);
+  }
+  el.appendChild(body);
+
+  if (context) {
+    const x = document.createElement("button");
+    x.className = "remove"; x.textContent = "×";
+    x.title = "Remove from this node";
+    x.onclick = (e) => {
+      e.stopPropagation();
+      removePlacement(paper.paper_id, context.project, context.subtopic);
+      touch();
+    };
+    el.appendChild(x);
+  }
+
+  el.addEventListener("click", (e) => {
+    if (e.target.classList.contains("remove")) return;
+    if (selected.has(paper.paper_id)) selected.delete(paper.paper_id);
+    else selected.add(paper.paper_id);
+    render();
+  });
+  el.addEventListener("dragstart", (ev) => {
+    // Dragging an unselected paper drags just it; dragging a selected one
+    // brings the whole selection along (FR-11.2 multi-select).
+    const ids = selected.has(paper.paper_id) ? [...selected] : [paper.paper_id];
+    ev.dataTransfer.setData("text/plain", JSON.stringify(ids));
+    ev.dataTransfer.effectAllowed = "copy";
+  });
+  return el;
+}
+
+function makeDropTarget(el, projectId, subtopicId) {
+  el.addEventListener("dragover", (ev) => { ev.preventDefault(); el.classList.add("dropping"); });
+  el.addEventListener("dragleave", () => el.classList.remove("dropping"));
+  el.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    el.classList.remove("dropping");
+    let ids = [];
+    try { ids = JSON.parse(ev.dataTransfer.getData("text/plain")); } catch (e) { return; }
+    let changed = false;
+    for (const id of ids) if (addPlacement(id, projectId, subtopicId)) changed = true;
+    selected.clear();
+    if (changed) touch(); else render();
+  });
+}
+
+function nodeHead({ label, count, cls, key, onRename, onDelete, onAddChild }) {
+  const head = document.createElement("div");
+  head.className = "node-head " + cls;
+
+  const tw = document.createElement("span");
+  tw.className = "twisty";
+  tw.textContent = collapsed.has(key) ? "▶" : "▼";
+  head.appendChild(tw);
+
+  const name = document.createElement("span");
+  name.className = "node-name";
+  name.textContent = label;
+  head.appendChild(name);
+
+  const c = document.createElement("span");
+  c.className = "count";
+  c.textContent = count;
+  head.appendChild(c);
+
+  const actions = document.createElement("span");
+  actions.className = "node-actions";
+  if (onAddChild) {
+    const b = document.createElement("button");
+    b.className = "tiny"; b.textContent = "+ subtopic";
+    b.onclick = (e) => { e.stopPropagation(); onAddChild(); };
+    actions.appendChild(b);
+  }
+  const r = document.createElement("button");
+  r.className = "tiny"; r.textContent = "rename";
+  r.onclick = (e) => { e.stopPropagation(); onRename(); };
+  actions.appendChild(r);
+  const d = document.createElement("button");
+  d.className = "tiny"; d.textContent = "delete";
+  d.onclick = (e) => { e.stopPropagation(); onDelete(); };
+  actions.appendChild(d);
+  head.appendChild(actions);
+
+  head.addEventListener("click", () => {
+    if (collapsed.has(key)) collapsed.delete(key); else collapsed.add(key);
+    render();
+  });
+  return head;
+}
+
+function renderTree() {
+  const root = $("tree");
+  root.innerHTML = "";
+
+  for (const proj of state.projects) {
+    const wrap = document.createElement("div");
+    wrap.className = "node project";
+    const total = state.papers.filter((p) =>
+      placements(p.paper_id).some((pl) => pl.project === proj.id)).length;
+
+    const head = nodeHead({
+      label: proj.name, count: total, cls: "", key: "p:" + proj.id,
+      onRename: () => {
+        const v = prompt("Rename project", proj.name);
+        // Only the display name changes; the id stays put so existing
+        // memberships keep resolving (renaming ids would orphan them).
+        if (v && v.trim()) { proj.name = v.trim(); touch(); }
+      },
+      onDelete: () => {
+        if (!confirm(`Delete project "${proj.name}"? Papers stay in the library; they just lose this filing.`)) return;
+        state.projects = state.projects.filter((p) => p !== proj);
+        for (const id of Object.keys(state.memberships)) {
+          const m = state.memberships[id];
+          m.projects = (m.projects || []).filter((p) => p.project !== proj.id);
+          if (!m.projects.length && !(m.tags || []).length) delete state.memberships[id];
+        }
+        touch();
+      },
+      onAddChild: () => {
+        const v = prompt("New subtopic name");
+        if (!v || !v.trim()) return;
+        proj.subtopics = proj.subtopics || [];
+        proj.subtopics.push({ id: slugify(v), name: v.trim() });
+        collapsed.delete("p:" + proj.id);
+        touch();
+      },
+    });
+    makeDropTarget(head, proj.id, null);
+    wrap.appendChild(head);
+
+    if (!collapsed.has("p:" + proj.id)) {
+      const kids = document.createElement("div");
+      kids.className = "children";
+
+      for (const p of papersAt(proj.id, null)) {
+        kids.appendChild(paperEl(p, { project: proj.id, subtopic: null }));
+      }
+
+      for (const sub of proj.subtopics || []) {
+        const sw = document.createElement("div");
+        sw.className = "node subtopic";
+        const subPapers = papersAt(proj.id, sub.id);
+        const sh = nodeHead({
+          label: sub.name, count: subPapers.length, cls: "subtopic", key: "s:" + sub.id,
+          onRename: () => { const v = prompt("Rename subtopic", sub.name); if (v && v.trim()) { sub.name = v.trim(); touch(); } },
+          onDelete: () => {
+            if (!confirm(`Delete subtopic "${sub.name}"?`)) return;
+            proj.subtopics = proj.subtopics.filter((s) => s !== sub);
+            for (const id of Object.keys(state.memberships)) {
+              for (const entry of state.memberships[id].projects || []) {
+                entry.subtopics = (entry.subtopics || []).filter((s) => s !== sub.id);
+              }
+            }
+            touch();
+          },
+        });
+        makeDropTarget(sh, proj.id, sub.id);
+        sw.appendChild(sh);
+        if (!collapsed.has("s:" + sub.id)) {
+          const sk = document.createElement("div");
+          sk.className = "children";
+          if (!subPapers.length) {
+            const e = document.createElement("div");
+            e.className = "empty"; e.textContent = "empty — drop a paper here";
+            sk.appendChild(e);
+          }
+          for (const p of subPapers) sk.appendChild(paperEl(p, { project: proj.id, subtopic: sub.id }));
+          sw.appendChild(sk);
+        }
+        kids.appendChild(sw);
+      }
+      wrap.appendChild(kids);
+    }
+    root.appendChild(wrap);
+  }
+
+  // Unfiled bucket (FR-11.1) — everything captured but not yet triaged.
+  const unfiled = state.papers.filter((p) => !isFiled(p.paper_id));
+  const uw = document.createElement("div");
+  uw.className = "node project";
+  uw.style.marginTop = "10px";
+  const uh = nodeHead({
+    label: "Unfiled", count: unfiled.length, cls: "", key: "unfiled",
+    onRename: () => {}, onDelete: () => {},
+  });
+  uh.querySelector(".node-actions").remove();
+  uw.appendChild(uh);
+  if (!collapsed.has("unfiled")) {
+    const uk = document.createElement("div");
+    uk.className = "children";
+    if (!unfiled.length) {
+      const e = document.createElement("div");
+      e.className = "empty"; e.textContent = "nothing unfiled";
+      uk.appendChild(e);
+    }
+    for (const p of unfiled) uk.appendChild(paperEl(p, null));
+    uw.appendChild(uk);
+  }
+  root.appendChild(uw);
+}
+
+function renderPapers() {
+  const box = $("papers");
+  box.innerHTML = "";
+  const q = $("filter").value.trim().toLowerCase();
+  const scope = $("scope").value;
+
+  const list = state.papers.filter((p) => {
+    if (scope === "unfiled" && isFiled(p.paper_id)) return false;
+    if (scope === "filed" && !isFiled(p.paper_id)) return false;
+    if (!q) return true;
+    const tags = ((state.memberships[p.paper_id] || {}).tags || []).join(" ");
+    const hay = [p.title, (p.authors || []).join(" "), p.venue, p.year, tags].join(" ").toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!list.length) {
+    const e = document.createElement("div");
+    e.className = "empty"; e.textContent = "no papers match";
+    box.appendChild(e);
+  }
+  for (const p of list) box.appendChild(paperEl(p, null));
+
+  const sel = $("bulkTarget");
+  sel.innerHTML = "";
+  for (const proj of state.projects) {
+    const og = document.createElement("optgroup");
+    og.label = proj.name;
+    const o = document.createElement("option");
+    o.value = JSON.stringify([proj.id, null]);
+    o.textContent = `${proj.name} (project level)`;
+    og.appendChild(o);
+    for (const s of proj.subtopics || []) {
+      const so = document.createElement("option");
+      so.value = JSON.stringify([proj.id, s.id]);
+      so.textContent = `${proj.name} → ${s.name}`;
+      og.appendChild(so);
+    }
+    sel.appendChild(og);
+  }
+
+  $("bulkbar").style.display = selected.size ? "flex" : "none";
+  $("bulkcount").textContent = `${selected.size} selected`;
+}
+
+function render() {
+  renderTree();
+  renderPapers();
+  const filed = state.papers.filter((p) => isFiled(p.paper_id)).length;
+  $("summary").textContent =
+    `${state.papers.length} papers · ${filed} filed · ${state.papers.length - filed} unfiled · ${state.projects.length} projects`;
+  const dirty = renderStatus();
+  // Autosave handles the normal path; the button stays live only when there's
+  // something outstanding to force through (unsaved work or a failed save).
+  $("save").disabled = !(dirty || saveError);
+}
+
+function currentDoc() {
+  // Tags list = declared tags plus any used on a paper, so a tag typed into
+  // the bulk box survives the round trip.
+  const used = new Set(state.tags);
+  for (const m of Object.values(state.memberships)) (m.tags || []).forEach((t) => used.add(t));
+  return {
+    projects: state.projects,
+    tags: [...used].sort(),
+    memberships: state.memberships,
+  };
+}
+
+// ── autosave ───────────────────────────────────────────────────────────────
+// Every mutation calls touch(), which re-renders and schedules a save. Saves
+// are debounced so a burst of edits (dragging a multi-selection, renaming a
+// node) collapses into one request, and coalesced so a change made while a
+// save is in flight queues exactly one follow-up rather than stacking.
+
+const AUTOSAVE_DELAY_MS = 700;
+let saveTimer = null;
+let saveInFlight = false;
+let savePending = false;
+let lastSavedAt = null;
+let saveError = null;
+
+function touch() {
+  render();
+  scheduleSave();
+}
+
+function scheduleSave() {
+  if (JSON.stringify(currentDoc()) === saved) return;  // nothing actually changed
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, AUTOSAVE_DELAY_MS);
+}
+
+async function saveNow() {
+  clearTimeout(saveTimer);
+  if (saveInFlight) { savePending = true; return; }
+  const doc = currentDoc();
+  const body = JSON.stringify(doc);
+  if (body === saved) return;
+
+  saveInFlight = true;
+  saveError = null;
+  renderStatus("saving…");
+
+  try {
+    const r = await fetch("/api/organization", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...doc, base_revision: state.revision }),
+    });
+    const out = await r.json().catch(() => ({ status: "failed", reason: "bad response" }));
+
+    if (out.status === "saved") {
+      state.tags = doc.tags;
+      state.revision = out.revision;
+      saved = body;
+      lastSavedAt = new Date();
+    } else if (r.status === 409) {
+      // Another tab (or a hand edit) changed projects.yaml. Don't silently
+      // overwrite it -- stop autosaving and let the user decide.
+      saveError = "conflict: projects.yaml changed elsewhere. Reload to pick up the other copy, " +
+                  "or press Save now to overwrite it with what's on screen.";
+      state.revision = out.revision;
+    } else {
+      saveError = out.reason || "save failed";
+    }
+  } catch (e) {
+    saveError = "listener unreachable — changes are still here, they just aren't written yet";
+  } finally {
+    saveInFlight = false;
+  }
+
+  render();
+  if (savePending && !saveError) { savePending = false; scheduleSave(); }
+}
+
+function renderStatus(override) {
+  const el = $("status");
+  const dirty = JSON.stringify(currentDoc()) !== saved;
+  if (override) { el.textContent = override; el.className = ""; return dirty; }
+  if (saveError) { el.textContent = saveError; el.className = "dirty"; }
+  else if (dirty) { el.textContent = "saving…"; el.className = ""; }
+  else if (lastSavedAt) {
+    el.textContent = "saved " + lastSavedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    el.className = "";
+  } else { el.textContent = "saved"; el.className = ""; }
+  return dirty;
+}
+
+// ── load / save ────────────────────────────────────────────────────────────
+
+async function load() {
+  const r = await fetch("/api/organization");
+  state = await r.json();
+  state.memberships = state.memberships || {};
+  saved = JSON.stringify(currentDoc());
+  render();
+}
+
+// "Save now" also doubles as the retry/force button when autosave has hit a
+// conflict -- pressing it deliberately overwrites the other copy.
+$("save").onclick = () => {
+  if (saveError && saveError.startsWith("conflict")) {
+    saveError = null;
+    state.revision = null;  // null base_revision skips the server-side check
+  }
+  saveNow();
+};
+$("revert").onclick = () => {
+  const doc = JSON.parse(saved);
+  state.projects = doc.projects; state.tags = doc.tags; state.memberships = doc.memberships;
+  selected.clear();
+  render();
+};
+$("addProject").onclick = () => {
+  const v = $("newProject").value.trim();
+  if (!v) return;
+  state.projects.push({ id: slugify(v), name: v, subtopics: [] });
+  $("newProject").value = "";
+  touch();
+};
+$("newProject").addEventListener("keydown", (e) => { if (e.key === "Enter") $("addProject").click(); });
+$("filter").addEventListener("input", renderPapers);
+$("scope").addEventListener("change", renderPapers);
+$("clearSel").onclick = () => { selected.clear(); render(); };
+$("bulkFile").onclick = () => {
+  const [projectId, subtopicId] = JSON.parse($("bulkTarget").value);
+  let changed = false;
+  for (const id of selected) if (addPlacement(id, projectId, subtopicId)) changed = true;
+  selected.clear();
+  changed ? touch() : render();
+};
+$("bulkTagBtn").onclick = () => {
+  const t = $("bulkTag").value.trim();
+  if (!t) return;
+  for (const id of selected) {
+    const m = membership(id);
+    if (!m.tags.includes(t)) m.tags.push(t);
+  }
+  $("bulkTag").value = "";
+  selected.clear();
+  touch();
+};
+document.addEventListener("keydown", (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); saveNow(); }
+});
+window.addEventListener("beforeunload", (e) => {
+  // Only nag if something genuinely hasn't reached disk -- with autosave that
+  // should be a brief debounce window or a failed save, not the normal case.
+  if (JSON.stringify(currentDoc()) !== saved) { e.preventDefault(); e.returnValue = ""; }
+});
+// Flush a pending debounce rather than losing it when the tab goes away.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && JSON.stringify(currentDoc()) !== saved) saveNow();
+});
+
+load();
+</script>
+</body>
+</html>

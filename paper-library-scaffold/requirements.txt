@@ -1,0 +1,11 @@
+flask==3.1.3
+numpy==2.5.2
+pymupdf==1.28.2
+PyYAML==6.0.3
+requests==2.34.2
+sentence-transformers==5.7.0
+
+# CPU-only torch. sentence-transformers pulls in the CUDA build by default,
+# which is a multi-GB download most local setups don't need -- install this
+# first from the CPU wheel index, then `pip install -r requirements.txt`:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch

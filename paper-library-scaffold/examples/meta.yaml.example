@@ -1,0 +1,42 @@
+# library/papers/<paper_id>/meta.yaml
+#
+# Per-paper metadata sidecar. This is the source of truth for this paper
+# (requirements FR-4.2) — catalog.db's row in the `papers` table is rebuilt
+# from this file, never the other way around.
+#
+# paper_id must match the directory name it lives in
+# (library/papers/<paper_id>/meta.yaml) and is referenced everywhere else
+# in the system (projects.yaml memberships, audit log scope, job targets).
+
+paper_id: alphafold-2021
+title: "Highly accurate protein structure prediction with AlphaFold"
+authors:
+  - "Jumper, John"
+  - "Evans, Richard"
+  - "Pritzel, Alexander"
+  # ...
+year: 2021
+venue: "Nature"
+doi: "10.1038/s41586-021-03819-2"
+arxiv_id: null
+pmid: null
+abstract: >
+  AlphaFold predicts protein structures with an accuracy competitive with
+  experimental methods in a majority of cases...
+source_url: "https://www.nature.com/articles/s41586-021-03819-2"
+publisher: nature          # wiley / acs / science / nature / arxiv / other
+date_added: "2026-08-09T14:32:00Z"
+
+# User-facing fields (§6 proposed default: structured fields + free text)
+read_status: read           # unread / read
+rating: 5                   # 1-5, nullable
+key_finding: "AlphaFold2 achieves near-experimental accuracy on CASP14 structure prediction."
+notes: ""
+
+version: 1                  # bumped if a newer arXiv/journal version is captured (FR-8.1)
+
+files:
+  pdf: source.pdf
+  extracted_text: extracted.md
+  figures_dir: figures/
+  supplementary_dir: supplementary/

@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+
+# Derived index — rebuildable from the plain files, never source of truth.
+library/index/catalog.db
+library/index/embeddings_cache.npz
+library/index/.project_timestamps.json
+
+# The paper corpus itself is personal research material, not part of the
+# system. It holds publisher PDFs (and their full extracted text and cropped
+# figures) obtained through the user's own institutional access — committing
+# them to a repo would redistribute subscription content, which is precisely
+# what this project's ToS posture exists to avoid (requirements NFR-8,
+# FR-10.2). The directory structure is kept; the contents are not.
+library/papers/*
+!library/papers/.gitkeep
+
+# Same reasoning for anything dropped into the manual intake zone.
+library/intake/*
+!library/intake/.gitkeep
+
+# Audit log is a record of this user's own activity.
+library/audit/*.jsonl

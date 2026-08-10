@@ -1,0 +1,107 @@
+# organization/projects.yaml
+#
+# Source of truth for project/subtopic structure, tags, and memberships
+# (requirements §3.3, §5.1). catalog.db is rebuilt from this file.
+# Last written by the dashboard (§3.11).
+
+projects:
+- id: light-driven-catalysis
+  name: Light-driven catalysis
+  subtopics:
+  - id: semiconductor-materials
+    name: Semiconductor materials
+  - id: organic-synthesis
+    name: Organic synthesis applications
+  - id: fishing-trip
+    name: Fishing trip
+- id: microdroplet-chemistry
+  name: Microdroplet chemistry
+  subtopics:
+  - id: n2-fixation
+    name: N2 fixation
+  - id: co2-conversion
+    name: CO2 conversion
+  - id: radical-mechanisms
+    name: Radical mechanisms
+  - id: nh3-formation
+    name: NH3 formation
+  - id: amine-coupling
+    name: Amine coupling
+- id: large-fish
+  name: Large Fish
+  subtopics: []
+tags:
+- key-paper
+- methods
+- to-read
+memberships:
+  luo-2026:
+    projects:
+    - project: light-driven-catalysis
+      subtopics:
+      - semiconductor-materials
+      - organic-synthesis
+    - project: microdroplet-chemistry
+      subtopics: []
+    tags:
+    - to-read
+  mohajer-2025:
+    projects:
+    - project: microdroplet-chemistry
+      subtopics:
+      - co2-conversion
+    tags:
+    - key-paper
+  placeholder-2d-heterojunctions:
+    projects:
+    - project: light-driven-catalysis
+      subtopics:
+      - semiconductor-materials
+    tags: []
+  placeholder-cn-coupling-photocat:
+    projects:
+    - project: light-driven-catalysis
+      subtopics:
+      - organic-synthesis
+      - fishing-trip
+    tags:
+    - to-read
+  placeholder-co2-reduction-tio2:
+    projects:
+    - project: microdroplet-chemistry
+      subtopics:
+      - co2-conversion
+    - project: light-driven-catalysis
+      subtopics:
+      - semiconductor-materials
+    tags:
+    - methods
+  placeholder-h2o2-microdroplets:
+    projects:
+    - project: microdroplet-chemistry
+      subtopics:
+      - radical-mechanisms
+    tags:
+    - to-read
+  placeholder-ms-reactive-intermediates:
+    projects:
+    - project: microdroplet-chemistry
+      subtopics: []
+    tags:
+    - methods
+  placeholder-single-atom-n2:
+    projects:
+    - project: microdroplet-chemistry
+      subtopics:
+      - n2-fixation
+    tags:
+    - key-paper
+  wang-2025:
+    projects:
+    - project: microdroplet-chemistry
+      subtopics:
+      - n2-fixation
+      - radical-mechanisms
+    tags:
+    - key-paper
+    - methods
